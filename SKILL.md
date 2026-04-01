@@ -18,9 +18,11 @@ description: 从GitCode获取OpenHarmony源代码的完整指南。涵盖repo工
 
 ## 完整流程
 
-### 步骤1: 安装repo工具
+### 步骤 1: 安装 repo 工具
 
-首先检查repo是否已安装：
+**方法一：手动安装**
+
+首先检查 repo 是否已安装：
 
 ```bash
 which repo || command -v repo
@@ -33,13 +35,17 @@ curl -s https://gitcode.com/openharmony/manifest/raw/master/tools/repo -o /usr/l
 chmod a+x /usr/local/bin/repo
 ```
 
-如果/usr/local/bin没有写权限，可以选择用户目录：
+如果/usr/local/bin 没有写权限，可以选择用户目录：
 
 ```bash
 mkdir -p ~/bin
 curl -s https://gitcode.com/openharmony/manifest/raw/master/tools/repo -o ~/bin/repo
 chmod a+x ~/bin/repo
 ```
+
+**方法二：自动安装（推荐）**
+
+repo 工具支持自动安装，无需手动下载。在执行 `repo init` 时如果检测到 repo 未安装，会自动提示安装。直接使用下面的初始化命令即可。
 
 ### 步骤2: 配置环境变量
 
@@ -62,7 +68,7 @@ source ~/.bashrc
 repo --version
 ```
 
-### 步骤3: 初始化manifest
+### 步骤 3: 初始化 manifest
 
 确定工作目录：
 
@@ -73,31 +79,69 @@ mkdir -p openharmony
 cd openharmony
 ```
 
-基本初始化命令：
+**推荐：使用国内镜像加速的完整命令**
 
 ```bash
-repo init -u https://gitcode.com/openharmony/manifest.git -b master --no-repo-verify
+repo init -u https://gitcode.com/openharmony/manifest.git -b refs/tags/OpenHarmony-v4.0-Release -g ohos:standard --no-repo-verify --repo-url=https://mirrors.tuna.tsinghua.edu.cn/git/git-repo
 ```
+
+**参数说明**：
+- `-u`: manifest 仓库地址
+- `-b`: 分支或标签，`refs/tags/OpenHarmony-v4.0-Release` 表示 4.0 发布版本
+- `-g ohos:standard`: 只同步 standard 组代码，减小下载量
+- `--no-repo-verify`: 不验证 repo 签名
+- `--repo-url`: 指定 repo 工具的下载镜像（使用清华镜像加速）
 
 **分支/标签选择**：
 
 | 参数 | 说明 | 示例 |
 |------|------|------|
-| `-b master` | 主分支（最新开发版本） | `-b master` |
-| `-b OpenHarmony-4.0-Release` | 指定发布分支 | `-b OpenHarmony-4.0-Release` |
-| `-b refs/tags/OpenHarmony-v4.0.1-Release` | 指定标签 | 需要完整refs/tags/前缀 |
+| `-b refs/tags/OpenHarmony-v4.0-Release` | 推荐：4.0 稳定发布版本 | `-b refs/tags/OpenHarmony-v4.0-Release` |
+| `-b refs/tags/OpenHarmony-v4.1-Release` | 较新的 4.1 发布版本 | `-b refs/tags/OpenHarmony-v4.1-Release` |
+| `-b OpenHarmony-4.0-Release` | 4.0 发布分支 | `-b OpenHarmony-4.0-Release` |
+| `-b master` | 主分支（最新开发版本，可能不稳定） | `-b master` |
 
-**国内镜像加速**：
-
-如果下载速度慢，可以修改manifest中的资源地址到国内镜像。编辑`.repo/manifests/default.xml`：
+**基础命令（不使用镜像加速）**：
 
 ```bash
-# 查看当前配置
-cat .repo/manifests/default.xml
-
-# 如需修改，替换远程地址
-sed -i 's|https://gitcode.com/openharmony|https://gitcode.com/openharmony|g' .repo/manifests/default.xml
+repo init -u https://gitcode.com/openharmony/manifest.git -b refs/tags/OpenHarmony-v4.0-Release --no-repo-verify
 ```
+
+### 步骤 3.5: 了解代码仓分类（可选）
+
+OpenHarmony 为每个代码仓定义了不同的分类，以便支持按类型下载代码：
+
+| 分类 | 分类说明 | group |
+|------|----------|-------|
+| **轻量系统仓** | 适用于轻量系统的代码仓 | `ohos:mini` |
+| **小型系统仓** | 适用于小型系统的代码仓 | `ohos:small` |
+| **标准系统仓** | 适用于标准系统的代码仓 | `ohos:standard` |
+| **系统组件仓** | 标准系统中与硬件无关的代码仓，构建产物部署在 `/system` 目录下 | `ohos:system` |
+| **芯片组件仓** | 标准系统中与芯片或硬件相关的仓，构建产物部署在 `/vendor` 或 `/chipset` 目录下 | `ohos:chipset` |
+
+**代码下载方式**：
+
+| 系统分类 | 下载方式 | 下载命令 | 说明 |
+|----------|----------|----------|------|
+| 所有系统 | 全量代码 | `repo init -u URL -b master` | 默认下载 OpenHarmony 的全量代码 |
+| 轻量系统 | 全量代码 | `repo init -u URL -b master -g ohos:mini` | 下载轻量系统全量代码 |
+| 轻量系统 | 指定芯片代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:mini` | 下载轻量系统指定芯片的代码 |
+| 小型系统 | 全量代码 | `repo init -u URL -b master -g ohos:small` | 下载小型系统全量代码 |
+| 小型系统 | 指定芯片代码 | `repo init -u URL -b master -m chipsets/chipsets/chipsetN.xml -g ohos:small` | 下载小型系统指定芯片的代码 |
+| 标准系统 | 全量代码 | `repo init -u URL -b master -g ohos:standard` | 下载标准系统的全量代码 |
+| 标准系统 | 指定芯片代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:standard` | 下载标准系统指定芯片的代码 |
+| 标准系统 | 系统组件代码 | `repo init -u URL -b master -g ohos:system` | 下载标准系统系统组件的代码 |
+| 标准系统 | 芯片组件代码 | `repo init -u URL -b master -g ohos:chipset` | 下载芯片组件的代码（所有芯片平台） |
+| 标准系统 | 指定芯片组件代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:chipset` | 下载指定芯片 chipsetN 的芯片组件代码 |
+
+**说明**：
+- `-g`: 指定 group，只下载该 group 包含的代码仓
+- `-m`: 指定 manifest 文件，用于下载特定芯片平台的代码
+- URL 默认为 `https://gitcode.com/openharmony/manifest.git` 或 `git@gitcode.com:openharmony/manifest.git`
+
+**平台仓和芯片仓**：
+- **平台仓**：组织在 `manifests/ohos/ohos.xml` 文件中，生命周期较长
+- **芯片仓**：组织在 `manifests/chipsets/` 目录下，可能随硬件演进而逐渐废弃
 
 ### 步骤4: 同步代码
 
