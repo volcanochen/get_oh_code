@@ -28,21 +28,6 @@ description: 从GitCode获取OpenHarmony源代码的完整指南。涵盖repo工
 which repo || command -v repo
 ```
 
-如果未安装，执行安装：
-
-```bash
-curl -s https://gitcode.com/openharmony/manifest/raw/master/tools/repo -o /usr/local/bin/repo
-chmod a+x /usr/local/bin/repo
-```
-
-如果/usr/local/bin 没有写权限，可以选择用户目录：
-
-```bash
-mkdir -p ~/bin
-curl -s https://gitcode.com/openharmony/manifest/raw/master/tools/repo -o ~/bin/repo
-chmod a+x ~/bin/repo
-```
-
 **方法二：自动安装（推荐）**
 
 repo 工具支持自动安装，无需手动下载。在执行 `repo init` 时如果检测到 repo 未安装，会自动提示安装。直接使用下面的初始化命令即可。
@@ -85,7 +70,14 @@ cd openharmony
 repo init -u https://gitcode.com/openharmony/manifest.git -b refs/tags/OpenHarmony-v4.0-Release -g ohos:standard --no-repo-verify --repo-url=https://mirrors.tuna.tsinghua.edu.cn/git/git-repo
 ```
 
+**使用芯片平台配置初始化**
+
+```bash
+repo init -u https://gitcode.com/openharmony/manifest.git -b refs/tags/OpenHarmony-v4.0-Release -m chipsets/qemu.xml -g ohos:standard --no-repo-verify --repo-url=https://mirrors.tuna.tsinghua.edu.cn/git/git-repo
+```
+
 **参数说明**：
+
 - `-u`: manifest 仓库地址
 - `-b`: 分支或标签，`refs/tags/OpenHarmony-v4.0-Release` 表示 4.0 发布版本
 - `-g ohos:standard`: 只同步 standard 组代码，减小下载量
@@ -94,52 +86,50 @@ repo init -u https://gitcode.com/openharmony/manifest.git -b refs/tags/OpenHarmo
 
 **分支/标签选择**：
 
-| 参数 | 说明 | 示例 |
-|------|------|------|
-| `-b refs/tags/OpenHarmony-v4.0-Release` | 推荐：4.0 稳定发布版本 | `-b refs/tags/OpenHarmony-v4.0-Release` |
-| `-b refs/tags/OpenHarmony-v4.1-Release` | 较新的 4.1 发布版本 | `-b refs/tags/OpenHarmony-v4.1-Release` |
-| `-b OpenHarmony-4.0-Release` | 4.0 发布分支 | `-b OpenHarmony-4.0-Release` |
-| `-b master` | 主分支（最新开发版本，可能不稳定） | `-b master` |
-
-**基础命令（不使用镜像加速）**：
-
-```bash
-repo init -u https://gitcode.com/openharmony/manifest.git -b refs/tags/OpenHarmony-v4.0-Release --no-repo-verify
-```
+| 参数                                      | 说明                | 示例                                      |
+| --------------------------------------- | ----------------- | --------------------------------------- |
+| `-b refs/tags/OpenHarmony-v4.0-Release` | 推荐：4.0 稳定发布版本     | `-b refs/tags/OpenHarmony-v4.0-Release` |
+| `-b refs/tags/OpenHarmony-v4.1-Release` | 较新的 4.1 发布版本      | `-b refs/tags/OpenHarmony-v4.1-Release` |
+| `-b OpenHarmony-4.0-Release`            | 4.0 发布分支          | `-b OpenHarmony-4.0-Release`            |
+| `-b master`                             | 主分支（最新开发版本，可能不稳定） | `-b master`                             |
 
 ### 步骤 3.5: 了解代码仓分类（可选）
 
 OpenHarmony 为每个代码仓定义了不同的分类，以便支持按类型下载代码：
 
-| 分类 | 分类说明 | group |
-|------|----------|-------|
-| **轻量系统仓** | 适用于轻量系统的代码仓 | `ohos:mini` |
-| **小型系统仓** | 适用于小型系统的代码仓 | `ohos:small` |
-| **标准系统仓** | 适用于标准系统的代码仓 | `ohos:standard` |
-| **系统组件仓** | 标准系统中与硬件无关的代码仓，构建产物部署在 `/system` 目录下 | `ohos:system` |
-| **芯片组件仓** | 标准系统中与芯片或硬件相关的仓，构建产物部署在 `/vendor` 或 `/chipset` 目录下 | `ohos:chipset` |
+| 分类        | 分类说明                                               | group           |
+| --------- | -------------------------------------------------- | --------------- |
+| **轻量系统仓** | 适用于轻量系统的代码仓                                        | `ohos:mini`     |
+| **小型系统仓** | 适用于小型系统的代码仓                                        | `ohos:small`    |
+| **标准系统仓** | 适用于标准系统的代码仓                                        | `ohos:standard` |
+| **系统组件仓** | 标准系统中与硬件无关的代码仓，构建产物部署在 `/system` 目录下               | `ohos:system`   |
+| **芯片组件仓** | 标准系统中与芯片或硬件相关的仓，构建产物部署在 `/vendor` 或 `/chipset` 目录下 | `ohos:chipset`  |
 
-**代码下载方式**：
+**代码下载方式（仅参考）**：
 
-| 系统分类 | 下载方式 | 下载命令 | 说明 |
-|----------|----------|----------|------|
-| 所有系统 | 全量代码 | `repo init -u URL -b master` | 默认下载 OpenHarmony 的全量代码 |
-| 轻量系统 | 全量代码 | `repo init -u URL -b master -g ohos:mini` | 下载轻量系统全量代码 |
-| 轻量系统 | 指定芯片代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:mini` | 下载轻量系统指定芯片的代码 |
-| 小型系统 | 全量代码 | `repo init -u URL -b master -g ohos:small` | 下载小型系统全量代码 |
-| 小型系统 | 指定芯片代码 | `repo init -u URL -b master -m chipsets/chipsets/chipsetN.xml -g ohos:small` | 下载小型系统指定芯片的代码 |
-| 标准系统 | 全量代码 | `repo init -u URL -b master -g ohos:standard` | 下载标准系统的全量代码 |
-| 标准系统 | 指定芯片代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:standard` | 下载标准系统指定芯片的代码 |
-| 标准系统 | 系统组件代码 | `repo init -u URL -b master -g ohos:system` | 下载标准系统系统组件的代码 |
-| 标准系统 | 芯片组件代码 | `repo init -u URL -b master -g ohos:chipset` | 下载芯片组件的代码（所有芯片平台） |
-| 标准系统 | 指定芯片组件代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:chipset` | 下载指定芯片 chipsetN 的芯片组件代码 |
+> 以下表格列出了各种系统类型的下载方式，实际使用时推荐使用前文提供的完整命令。
+
+| 系统分类 | 下载方式     | 下载命令                                                                         | 说明                      |
+| ---- | -------- | ---------------------------------------------------------------------------- | ----------------------- |
+| 所有系统 | 全量代码     | `repo init -u URL -b master`                                                 | 默认下载 OpenHarmony 的全量代码  |
+| 轻量系统 | 全量代码     | `repo init -u URL -b master -g ohos:mini`                                    | 下载轻量系统全量代码              |
+| 轻量系统 | 指定芯片代码   | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:mini`           | 下载轻量系统指定芯片的代码           |
+| 小型系统 | 全量代码     | `repo init -u URL -b master -g ohos:small`                                   | 下载小型系统全量代码              |
+| 小型系统 | 指定芯片代码   | `repo init -u URL -b master -m chipsets/chipsets/chipsetN.xml -g ohos:small` | 下载小型系统指定芯片的代码           |
+| 标准系统 | 全量代码     | `repo init -u URL -b master -g ohos:standard`                                | 下载标准系统的全量代码             |
+| 标准系统 | 指定芯片代码   | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:standard`       | 下载标准系统指定芯片的代码           |
+| 标准系统 | 系统组件代码   | `repo init -u URL -b master -g ohos:system`                                  | 下载标准系统系统组件的代码           |
+| 标准系统 | 芯片组件代码   | `repo init -u URL -b master -g ohos:chipset`                                 | 下载芯片组件的代码（所有芯片平台）       |
+| 标准系统 | 指定芯片组件代码 | `repo init -u URL -b master -m chipsets/chipsetN.xml -g ohos:chipset`        | 下载指定芯片 chipsetN 的芯片组件代码 |
 
 **说明**：
+
 - `-g`: 指定 group，只下载该 group 包含的代码仓
 - `-m`: 指定 manifest 文件，用于下载特定芯片平台的代码
 - URL 默认为 `https://gitcode.com/openharmony/manifest.git` 或 `git@gitcode.com:openharmony/manifest.git`
 
 **平台仓和芯片仓**：
+
 - **平台仓**：组织在 `manifests/ohos/ohos.xml` 文件中，生命周期较长
 - **芯片仓**：组织在 `manifests/chipsets/` 目录下，可能随硬件演进而逐渐废弃
 
@@ -148,10 +138,13 @@ OpenHarmony 为每个代码仓定义了不同的分类，以便支持按类型�
 执行代码同步：
 
 ```bash
-repo sync -c
+.repo/repo/repo sync -c
 ```
 
+> 注意：repo init 后会下载 `.repo/repo/repo`，后续同步代码时直接使用该路径。
+
 常用参数说明：
+
 - `-c`: 只同步当前分支，节省空间和时间
 - `-j N`: 使用N个线程并行下载（默认自动检测）
 - `--force-sync`: 强制同步，覆盖本地修改
@@ -173,7 +166,7 @@ git lfs install
 然后拉取LFS文件：
 
 ```bash
-repo forall -c 'git lfs pull'
+.repo/repo/repo forall -c 'git lfs pull'
 ```
 
 ### 步骤5: 验证下载结果
@@ -181,7 +174,7 @@ repo forall -c 'git lfs pull'
 检查同步状态：
 
 ```bash
-repo status
+.repo/repo/repo status
 ```
 
 检查仓库数量和内容：
@@ -189,40 +182,6 @@ repo status
 ```bash
 ls -la
 find . -name ".git" -type d | wc -l
-```
-
-检查是否有错误：
-
-```bash
-repo sync -c 2>&1 | grep -i error
-```
-
-## 常见问题处理
-
-### 网络超时
-
-```bash
-# 增加超时时间
-repo sync -c --fetch-submodules --no-tags --prune
-
-# 或分批同步
-repo sync -c -j1
-```
-
-### LFS下载失败
-
-```bash
-# 单独处理LFS
-git lfs install
-repo forall -c 'git lfs pull 2>/dev/null || true'
-```
-
-### 清理重新下载
-
-```bash
-rm -rf .repo
-repo init -u https://gitcode.com/openharmony/manifest.git -b master --no-repo-verify
-repo sync -c
 ```
 
 ## 参考文档
@@ -234,3 +193,4 @@ repo sync -c
 
 - **分支和标签选择**: 见 [references/branches.md](references/branches.md) 了解可用分支、标签及切换方法
 - **故障排除**: 见 [references/troubleshooting.md](references/troubleshooting.md) 了解常见问题解决方案
+
